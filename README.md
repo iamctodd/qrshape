@@ -2,7 +2,7 @@
 
 A simple, fast, and intuitive tool to generate QR codes from text or URLs. Built with vanilla JavaScript and the [QRCode.js](https://davidshimjs.github.io/qrcodejs/) library.
 
-🔗 **Live Demo:** [https://qrmfg.netlify.app](https://qrmfg.netlify.app)
+🔗 **Live Demo:** [https://qrshape.netlify.app](https://qrshape.netlify.app) 
 
 ---
 
@@ -30,7 +30,7 @@ A simple, fast, and intuitive tool to generate QR codes from text or URLs. Built
 ## Installation & Deployment
 
 ### Option 1: Use the Live Version
-Simply visit [https://qrmfg.netlify.app](https://qrmfg.netlify.app) — no installation needed.
+Simply visit [https://qrshape.netlify.app](https://qrshape.netlify.app) — no installation needed.
 
 ### Option 2: Deploy Your Own
 
@@ -55,7 +55,7 @@ Simply visit [https://qrmfg.netlify.app](https://qrmfg.netlify.app) — no insta
 **Local Development:**
 ```bash
 # Clone the repository
-git clone https://github.com/anduseful/qrmfg.git
+git clone https://github.com/iacmtodd/qrshape.git
 cd qrmfg
 
 # Open index.html in your browser (no server needed!)
@@ -219,7 +219,7 @@ Future enhancements:
 
 Have ideas or feedback? Reach out:
 - 📧 Email: contact@ctodd.com (or your email)
-- 🐦 Twitter: [@anduseful](https://twitter.com/anduseful)
+- 🐦 Twitter: [@anduseful](https://twitter.com/iamctodd)
 - 💬 GitHub Issues: [Report a bug](https://github.com/iamctodd/qrshape/issues)
 
 ---
