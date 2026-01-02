@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<!-- 
+  QR Mfg - QR Code Generator
+  A simple, fast, and intuitive tool to generate QR codes from text or URLs.
+  Built with vanilla JavaScript and QRCode.js library.
+  GitHub: github.com/anduseful/qrmfg
+  Creator: anduseful
+-->
+
+<html lang="en">
+<head>
+    <!-- Meta tags for character encoding and responsive design -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Shape</title>
+    
+    <!-- External library for QR code generation -->
+    <!-- QRCode.js is a lightweight library for generating QR codes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        /* ===== RESET & GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===== BODY & BACKGROUND ===== */
+        /* Vibrant gradient background with full height layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFEB61 0%, #FFB300 50%, #FF6F40 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        /* White card-style container with shadow and blur effect */
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* ===== INPUT SECTION ===== */
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        /* Text input field with focus states */
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        /* Focus state with golden border and glow */
+        input:focus {
+            outline: none;
+            border-color: #FFB300;
+            box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.1);
+        }
+
+        /* ===== BUTTONS ===== */
+        /* Primary "Build QR Code" button */
+        .generate-btn {
+            width: 100%;
+            padding: 12px 24px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #FFB300 0%, #FF6F40 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 64, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ===== BUTTON GROUP (Download + Copy) ===== */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Download button styling */
+        .download-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #FFB300 0%, #FF6F40 100%);
+            padding: 12px 24px;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 64, 0.3);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Copy button with outlined style */
+        .copy-btn {
+            flex: 1;
+            background: white;
+            border: 2px solid #FFB300;
+            color: #FF6F40;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .copy-btn:hover {
+            background: #f5f5f5;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ===== QR CODE CONTAINER ===== */
+        /* Flexbox container for QR code and buttons */
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            animation: slideUp 0.5s ease-out;
+            margin-top: 30px;
+        }
+
+        /* Smooth slide-up animation for QR code appearance */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* QR code styling with white background and padding */
+        #qrcode {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Center the QR code canvas */
+        #qrcode canvas {
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* ===== ERROR STATES ===== */
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: right;
+            font-size: 12px;
+            color: #bbb;
+            margin-top: 20px;
+            padding-top: 16px;
+        }
+
+        /* ===== LOADING SPINNER ===== */
+        /* Rotating spinner shown while QR code is generating */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FFB300;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 0.8s linear infinite;
+            margin: 20px auto;
+        }
+
+        /* Continuous rotation animation */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main container for the QR code generator -->
+    <div class="container">
+        <h1>Shape a QR Code</h1>
+        <p class="subtitle">Enter text or a URL to shape a QR code</p>
+        
+        <!-- Input section for user to enter text or URL -->
+        <div class="input-section">
+            <label for="inputText">Text or URL</label>
+            <input 
+                type="text" 
+                id="inputText" 
+                placeholder="Enter text or paste a URL..."
+                autocomplete="off"
+            >
+        </div>
+
+        <!-- Primary button to trigger QR code generation -->
+        <button class="generate-btn" onclick="generateQR()">Shape a QR</button>
+
+        <!-- Container where the QR code and action buttons will be displayed -->
+        <div id="result"></div>
+        
+        <!-- Footer with creator attribution -->
+        <div class="footer">qrshape by anduseful</div>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // Global variable to store the current QR code instance
+        let currentQR = null;
+
+        /**
+         * generateQR() - Main function to generate QR code
+         * 
+         * Process:
+         * 1. Gets the input value from the text field
+         * 2. Validates that input is not empty
+         * 3. Shows a loading spinner while generating
+         * 4. Creates a new QR code using QRCode.js library
+         * 5. Displays download and copy buttons below the QR code
+         */
+        function generateQR() {
+            // Get the input text and trim whitespace
+            const input = document.getElementById('inputText').value.trim();
+            const resultDiv = document.getElementById('result');
+
+            // Validate input - show error if empty
+            if (!input) {
+                resultDiv.innerHTML = '<div class="error">Please enter text or a URL</div>';
+                return;
+            }
+
+            // Show spinner while generating the QR code
+            resultDiv.innerHTML = '<div class="spinner"></div>';
+
+            // Wrap in try-catch for error handling
+            try {
+                // Wait 300ms for spinner animation, then clear and create QR code
+                // This delay ensures the spinner is visible to the user
+                setTimeout(() => {
+                    resultDiv.innerHTML = '';
+                    
+                    // Create new QR code instance
+                    // Options:
+                    // - text: The content to encode
+                    // - width/height: Size of the QR code in pixels
+                    // - correctLevel: Error correction level (H = 30% of data can be recovered)
+                    // - colorDark/colorLight: Colors for the QR code and background
+                    currentQR = new QRCode(resultDiv, {
+                        text: input,
+                        width: 250,
+                        height: 250,
+                        correctLevel: QRCode.CorrectLevel.H,
+                        colorDark: '#000000',
+                        colorLight: '#ffffff'
+                    });
+                    
+                    // Display buttons and additional UI elements
+                    displayButtonsAndInfo(resultDiv);
+                }, 300);
+
+            } catch (error) {
+                resultDiv.innerHTML = '<div class="error">Error generating QR code. Please try again.</div>';
+            }
+        }
+
+        /**
+         * displayButtonsAndInfo() - Adds action buttons below the QR code
+         * 
+         * Creates and appends:
+         * 1. Download button - saves QR code as PNG image
+         * 2. Copy button - copies the original input text to clipboard
+         * 
+         * Also wraps everything in a container with fade-in animation
+         */
+        function displayButtonsAndInfo(resultDiv) {
+            // Create a flex container for the two buttons
+            const buttonGroup = document.createElement('div');
+            buttonGroup.className = 'button-group';
+
+            // Create Download button
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-btn';
+            downloadBtn.textContent = '⬇ Download';
+            downloadBtn.onclick = downloadQR;
+
+            // Create Copy button
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn';
+            copyBtn.textContent = '📋 Copy Input';
+            copyBtn.onclick = copyInput;
+
+            // Add both buttons to the button group
+            buttonGroup.appendChild(downloadBtn);
+            buttonGroup.appendChild(copyBtn);
+            resultDiv.appendChild(buttonGroup);
+
+            // Wrap everything in a container for styling and animation
+            const container = document.createElement('div');
+            container.className = 'qr-container';
+            
+            // Move all children of resultDiv into the container
+            while (resultDiv.firstChild) {
+                container.appendChild(resultDiv.firstChild);
+            }
+            resultDiv.appendChild(container);
+        }
+
+        /**
+         * downloadQR() - Saves the QR code as a PNG image
+         * 
+         * Process:
+         * 1. Gets the canvas element containing the QR code
+         * 2. Extracts and cleans the input to create a descriptive filename
+         * 3. Adds a human-readable date format (e.g., 2JAN2026)
+         * 4. Converts canvas to image data (PNG format)
+         * 5. Creates a download link with the formatted filename and triggers it
+         * Example filename: qr-google.com-2JAN2026.png
+         */
+        function downloadQR() {
+            // Find the canvas element that contains the QR code
+            const canvas = document.querySelector('#result canvas');
+            
+            if (canvas) {
+                // Get the original input text/URL
+                const input = document.getElementById('inputText').value.trim();
+                
+                // Clean the input for use in filename (remove special characters, spaces, etc.)
+                // Keep only alphanumeric characters and basic URL characters (dots, hyphens)
+                const cleanedInput = input
+                    .toLowerCase()
+                    .replace(/[^a-z0-9.-]/g, '') // Remove anything that's not alphanumeric, dot, or hyphen
+                    .substring(0, 50); // Limit to 50 characters to keep filename reasonable
+                
+                // Generate human-readable date format (e.g., "2JAN2026")
+                const now = new Date();
+                const day = String(now.getDate()).padStart(2, '0');
+                const month = now.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+                const year = now.getFullYear();
+                const readableDate = `${day}${month}${year}`;
+                
+                // Combine into final filename (e.g., "qr-google.com-2JAN2026.png")
+                const filename = `qr-${cleanedInput}-${readableDate}.png`;
+                
+                // Create a temporary link element
+                const link = document.createElement('a');
+                
+                // Convert canvas to PNG image data
+                link.href = canvas.toDataURL('image/png');
+                
+                // Set the download filename with the formatted name
+                link.download = filename;
+                
+                // Trigger the download
+                link.click();
+            }
+        }
+
+        /**
+         * copyInput() - Copies the original input text to clipboard
+         * 
+         * Uses the Clipboard API to copy the input value and shows confirmation
+         */
+        function copyInput() {
+            // Get the input value
+            const input = document.getElementById('inputText').value;
+            
+            // Copy to clipboard using modern Clipboard API
+            navigator.clipboard.writeText(input).then(() => {
+                // Show success message
+                alert('Copied to clipboard!');
+            });
+        }
+
+        /**
+         * Keyboard Event Listener - Allow Enter key to generate QR code
+         * 
+         * When user presses Enter in the input field, it triggers generateQR()
+         * This improves UX by allowing faster workflow
+         */
+        document.getElementById('inputText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateQR();
+            }
+        });
+    </script>
+</body>
+</html>
